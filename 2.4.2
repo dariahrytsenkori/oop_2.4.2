@@ -1,0 +1,230 @@
+//Money.h
+#pragma once
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+const int MAX_SIZE = 100; // максимальна довжина масиву (100 цифр)
+
+class Money
+{
+private:
+    int digits[MAX_SIZE]; // масив цифр грошової суми
+    int size;             // максимальна кількість цифр
+    int count;            // фактична кількість цифр
+
+public:
+
+    //методи доступу
+    int getSize() const;
+    int getCount() const;
+
+    // метод запису з перевіркою коректності
+    bool setSize(int value);
+
+    // конструктор без параметрів
+    Money();
+
+    // конструктор ініціалізації
+    Money(int size);
+
+    // конструктор копіювання
+    Money(const Money& m);
+
+    // конструктор з рядка
+    Money(string s);
+
+    // перевантаження операторів
+
+    // оператор присвоєння
+    Money& operator=(const Money& m);
+
+    // оператор індексування
+    int& operator[](int index);
+
+    // перетворення до рядка
+    operator string() const;
+
+    // введення
+    friend istream& operator>>(istream&, Money&);
+
+    // виведення
+    friend ostream& operator<<(ostream&, const Money&);
+};
+//Money.cpp
+#include "Money.h"
+#include <sstream>
+
+// конструктор без параметрів
+Money::Money()
+{
+    size = MAX_SIZE;
+    count = 0;
+
+    for (int i = 0; i < MAX_SIZE; i++)
+        digits[i] = 0;
+}
+
+// конструктор ініціалізації
+Money::Money(int s)
+{
+    if (s > MAX_SIZE) s = MAX_SIZE;
+
+    size = s;
+    count = s;
+
+    for (int i = 0; i < size; i++)
+        digits[i] = 0;
+}
+
+// конструктор копіювання
+Money::Money(const Money& m)
+{
+    size = m.size;
+    count = m.count;
+
+    for (int i = 0; i < size; i++)
+        digits[i] = m.digits[i];
+}
+
+// конструктор з рядка
+Money::Money(string s)
+{
+    size = MAX_SIZE;
+    count = s.length();
+
+    int j = 0;
+
+    for (int i = s.length() - 1; i >= 0; i--)
+    {
+        if (isdigit(s[i]))
+        {
+            digits[j] = s[i] - '0';
+            j++;
+        }
+    }
+
+    count = j;
+}
+
+// методи доступу
+
+int Money::getSize() const
+{
+    return size;
+}
+
+int Money::getCount() const
+{
+    return count;
+}
+
+bool Money::setSize(int value)
+{
+    if (value <= 0 || value > MAX_SIZE)
+        return false;
+
+    size = value;
+    return true;
+}
+
+// оператор присвоєння
+Money& Money::operator=(const Money& m)
+{
+    size = m.size;
+    count = m.count;
+
+    for (int i = 0; i < size; i++)
+        digits[i] = m.digits[i];
+
+    return *this;
+}
+
+// оператор індексування
+int& Money::operator[](int index)
+{
+    return digits[index];
+}
+
+// перетворення у рядок
+Money::operator string() const
+{
+    stringstream ss;
+
+    for (int i = count - 1; i >= 0; i--)
+        ss << digits[i];
+
+    return ss.str();
+}
+
+// оператор виведення
+ostream& operator<<(ostream& out, const Money& m)
+{
+    out << string(m);
+    return out;
+}
+
+// оператор введення
+istream& operator>>(istream& in, Money& m)
+{
+    string s;
+
+    cout << "Enter money value: ";
+    in >> s;
+
+    int j = 0;
+
+    for (int i = s.length() - 1; i >= 0; i--)
+    {
+        if (isdigit(s[i]))
+        {
+            m.digits[j] = s[i] - '0';
+            j++;
+        }
+    }
+
+    m.count = j;
+
+    return in;
+}
+//main.cpp
+#include <iostream>
+#include "Money.h"
+
+using namespace std;
+
+int main()
+{
+    // створення об'єктів різними способами
+    Money a;
+    Money b(10);
+    Money c("123456");
+
+    // введення
+    cin >> a;
+
+    // виведення
+    cout << "Money a: " << a << endl;
+
+    // використання індексування
+    a[0] = 5;
+
+    cout << "After change: " << a << endl;
+
+    // масив об'єктів
+    Money arr[3];
+
+    // демонстрація оператора присвоєння
+    arr[0] = a;
+
+    cout << "Array element: " << arr[0] << endl;
+
+    // розмір класу
+    cout << "Size of class: " << sizeof(Money) << endl;
+
+#pragma pack(1)
+    cout << "Size with pack(1): " << sizeof(Money) << endl;
+
+    return 0;
+}
